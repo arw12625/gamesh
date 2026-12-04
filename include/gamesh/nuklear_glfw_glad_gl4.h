@@ -120,7 +120,6 @@ nk_glfw3_device_create()
     static const GLchar *vertex_shader =
         NK_SHADER_VERSION
         NK_SHADER_BINDLESS
-        NK_SHADER_64BIT
         "uniform mat4 ProjMtx;\n"
         "in vec2 Position;\n"
         "in vec2 TexCoord;\n"
@@ -135,15 +134,12 @@ nk_glfw3_device_create()
     static const GLchar *fragment_shader =
         NK_SHADER_VERSION
         NK_SHADER_BINDLESS
-        NK_SHADER_64BIT
-        "precision mediump float;\n"
-        "uniform uint64_t Texture;\n"
+        "layout (bindless_sampler) uniform sampler2D Texture;\n"
         "in vec2 Frag_UV;\n"
         "in vec4 Frag_Color;\n"
         "out vec4 Out_Color;\n"
         "void main(){\n"
-        "   sampler2D smp = sampler2D(Texture);\n"
-        "   Out_Color = Frag_Color * texture(smp, Frag_UV.st);\n"
+        "   Out_Color = Frag_Color * texture(Texture, Frag_UV.st);\n"
         "}\n";
 
     struct nk_glfw_device *dev = &glfw.ogl;
@@ -433,8 +429,8 @@ nk_glfw3_render(enum nk_anti_aliasing AA)
             tex_handle = nk_glfw3_get_tex_ogl_handle(tex_index);
 
             /* tex handle must be made resident in each context that uses it */
-            if (!glIsTextureHandleResidentARB(tex_handle))
-                glMakeTextureHandleResidentARB(tex_handle);
+            //if (!glIsTextureHandleResidentARB(tex_handle))
+            //    glMakeTextureHandleResidentARB(tex_handle);
 
             glUniformHandleui64ARB(dev->uniform_tex, tex_handle);
             glScissor(

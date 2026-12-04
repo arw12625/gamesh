@@ -43,24 +43,28 @@ typedef struct GamMouseButtonEvent {
 } GamMouseButtonEvent;
 
 
-typedef int (*GamOnKey)(const GamKeyEvent *e);
-typedef int (*GamOnMouseDelta)(const GamMouseDeltaEvent *e);
-typedef int (*GamOnMousePos)(const GamMousePosEvent *e);
-typedef int (*GamOnMouseButton)(const GamMouseButtonEvent *e);
+typedef int (*GamOnKey)(const GamKeyEvent *e, void *context);
+typedef int (*GamOnMouseDelta)(const GamMouseDeltaEvent *e, void *context);
+typedef int (*GamOnMousePos)(const GamMousePosEvent *e, void *context);
+typedef int (*GamOnMouseButton)(const GamMouseButtonEvent *e, void *context);
 
 typedef struct GamInput {
 	ConQueue _keyQueue;
 	GamOnKey _keyListeners[HUMAN_INPUT_MAX_NUM_LISTENERS];
+	void* _keyContexts[HUMAN_INPUT_MAX_NUM_LISTENERS];
 	size_t _numKeyListeners;
 
 	GamOnMouseDelta _mouseDeltaListeners[HUMAN_INPUT_MAX_NUM_LISTENERS];
+	void* _mouseDeltaContexts[HUMAN_INPUT_MAX_NUM_LISTENERS];
 	size_t _numMouseDeltaListeners;
 	
 	GamOnMousePos _mousePosListeners[HUMAN_INPUT_MAX_NUM_LISTENERS];
+	void* _mousePosContexts[HUMAN_INPUT_MAX_NUM_LISTENERS];
 	size_t _numMousePosListeners;
 	
 	ConQueue _mouseButtonQueue;
 	GamOnMouseButton _mouseButtonListeners[HUMAN_INPUT_MAX_NUM_LISTENERS];
+	void* _mouseButtonContexts[HUMAN_INPUT_MAX_NUM_LISTENERS];
 	size_t _numMouseButtonListeners;
 	
 	GamWindow* _windows[HUMAN_INPUT_MAX_NUM_WINDOWS];
@@ -127,7 +131,7 @@ int gam_input_update(GamInput *agg);
  * @param onKey Pointer to the listener as a function.
  * @return Returns 0 if successful, nonzero otherwise.
  */
-int gam_input_add_on_key(GamInput *agg, GamOnKey onKey);
+int gam_input_add_on_key(GamInput *agg, GamOnKey onKey, void *context);
 
 
 /**
@@ -138,7 +142,7 @@ int gam_input_add_on_key(GamInput *agg, GamOnKey onKey);
  * @param onMouseDelta Pointer to the listener as a function.
  * @return Returns 0 if successful, nonzero otherwise.
  */
-int gam_input_add_on_mouse_delta(GamInput *agg, GamOnMouseDelta onMouseDelta);
+int gam_input_add_on_mouse_delta(GamInput *agg, GamOnMouseDelta onMouseDelta, void *context);
 
 
 /**
@@ -149,7 +153,7 @@ int gam_input_add_on_mouse_delta(GamInput *agg, GamOnMouseDelta onMouseDelta);
  * @param onMousePos Pointer to the listener as a function.
  * @return Returns 0 if successful, nonzero otherwise.
  */
-int gam_input_add_on_mouse_pos(GamInput *agg, GamOnMousePos onMousePos);
+int gam_input_add_on_mouse_pos(GamInput *agg, GamOnMousePos onMousePos, void *context);
 
 
 /**
@@ -160,7 +164,7 @@ int gam_input_add_on_mouse_pos(GamInput *agg, GamOnMousePos onMousePos);
  * @param onMouseButton Pointer to the listener as a function.
  * @return Returns 0 if successful, nonzero otherwise.
  */
-int gam_input_add_on_mouse_button(GamInput *agg, GamOnMouseButton onMouseButton);
+int gam_input_add_on_mouse_button(GamInput *agg, GamOnMouseButton onMouseButton, void *context);
 
 
 /**

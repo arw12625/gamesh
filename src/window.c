@@ -12,9 +12,10 @@ static int mockWindowCount = 0;
 GamWindow* gam_window_create(GamWindowType windowType, int width, int height, const char *title, void *monitor, void *share) {
 	GamWindow *window = malloc(sizeof(GamWindow));
 	window->windowType = windowType;
-	window->_inputAgg = NULL;
 	window->onKey = NULL;
 	window->onMouseButton = NULL;
+	window->onKeyContext = NULL;
+	window->onMouseButtonContext = NULL;
 	window->cursorToChange = false;
 	window->cursorEnabled = true;
 	window->xpos = 0;
@@ -104,12 +105,13 @@ void glfw_on_mouse_button(GLFWwindow* glfwWindow, int button, int action, int mo
 	e.button = button;
 	e.action = action;
 	e.mods = mods;
-	window->onMouseButton(&e);
+	window->onMouseButton(&e, window->onMouseButtonContext);
 }
 
 
-void gam_window_set_on_mouse_button(GamWindow *window, GamOnMouseButton onMouseButton) {
+void gam_window_set_on_mouse_button(GamWindow *window, GamOnMouseButton onMouseButton, void *context) {
 	window->onMouseButton = onMouseButton;
+    window->onMouseButtonContext = context;
 	if(window->windowType == GAM_WINDOW_GLFW) {
 		glfwSetMouseButtonCallback(window->_internal.glfw, glfw_on_mouse_button);
 	}
@@ -130,11 +132,12 @@ void glfw_on_key(GLFWwindow* glfwWindow, int key, int scanCode, int action, int 
 	e.scanCode = scanCode;
 	e.action = action;
 	e.mods = mods;
-	window->onKey(&e);
+	window->onKey(&e, window->onKeyContext);
 }
 
-void gam_window_set_on_key(GamWindow *window, GamOnKey onKey) {
+void gam_window_set_on_key(GamWindow *window, GamOnKey onKey, void *context) {
 	window->onKey = onKey;
+    window->onKeyContext = context;
 	if(window->windowType == GAM_WINDOW_GLFW) {
 		glfwSetKeyCallback(window->_internal.glfw, glfw_on_key);
 	}

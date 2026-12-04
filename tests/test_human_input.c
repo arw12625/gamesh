@@ -8,8 +8,6 @@
 
 #include <assert.h>
 
-int testVal = 0;
-
 GamKeyEvent e1;
 
 double testXPos = 10, testYPos = -10;
@@ -17,10 +15,10 @@ double testXPos = 10, testYPos = -10;
 
 GamMouseButtonEvent e2;
 
-int onKey(const GamKeyEvent *e);
-int onMouseDelta(const GamMouseDeltaEvent *e);
-int onMousePos(const GamMousePosEvent *e);
-int onMouseButton(const GamMouseButtonEvent *e);
+int onKey(const GamKeyEvent *e, void *context);
+int onMouseDelta(const GamMouseDeltaEvent *e, void *context);
+int onMousePos(const GamMousePosEvent *e, void *context);
+int onMouseButton(const GamMouseButtonEvent *e, void *context);
 
 int main(void) {
 	GamWindow *window = gam_window_create(GAM_WINDOW_MOCK, 640, 480, "Hello World", NULL, NULL);
@@ -34,13 +32,16 @@ int main(void) {
 	e2.action = 1;
 	e2.mods = 0;
 	
+    
+    int testVal = 0;
+
 	GamInput gamInput;
 	gam_input_init(&gamInput);
 	gam_input_add_window(&gamInput, window);
-	gam_input_add_on_key(&gamInput, onKey);
-	gam_input_add_on_mouse_delta(&gamInput, onMouseDelta);
-	gam_input_add_on_mouse_pos(&gamInput, onMousePos);
-	gam_input_add_on_mouse_button(&gamInput, onMouseButton);
+	gam_input_add_on_key(&gamInput, onKey, &testVal);
+	gam_input_add_on_mouse_delta(&gamInput, onMouseDelta, &testVal);
+	gam_input_add_on_mouse_pos(&gamInput, onMousePos, &testVal);
+	gam_input_add_on_mouse_button(&gamInput, onMouseButton, &testVal);
 	
     gam_window_make_context_current(window);
 	
@@ -52,7 +53,7 @@ int main(void) {
         //glfwPollEvents();
 		switch(i % 100) {
 			case 30:
-				window->onKey(&e1);
+				window->onKey(&e1, window->onKeyContext);
 				break;
 			case 60:
 				window->_internal.mock->xpos = testXPos;
@@ -63,7 +64,7 @@ int main(void) {
 				window->_internal.mock->ypos = 0;
 				break;
 			case 90:
-				window->onMouseButton(&e2);
+				window->onMouseButton(&e2, window->onMouseButtonContext);
 				gam_window_set_cursor_mode(window, !window->cursorEnabled);
 				break;
 		}
@@ -83,30 +84,35 @@ int main(void) {
 
 // input logging
 
-int onKey(const GamKeyEvent *e) {
-	if(testVal == 2 && e->key == 87) {
-		testVal++;
+int onKey(const GamKeyEvent *e, void *context) {
+    int *testVal = context;
+	if(*testVal == 2 && e->key == 87) {
+		(*testVal)++;
 	}
 	return 0;
 }
 
-int onMouseDelta(const GamMouseDeltaEvent *e) {
-	if(testVal == 1 && e->xdelta == testXPos && e->ydelta == testYPos) {
-		testVal++;
+int onMouseDelta(const GamMouseDeltaEvent *e, void *context) {
+    int *testVal = context;
+	if(*testVal == 1 && e->xdelta == testXPos && e->ydelta == testYPos) {
+		(*testVal)++;
 	}
 	return 0;
 }
 
-int onMousePos(const GamMousePosEvent *e) {
-	if(testVal == 3 && e->xpos == testXPos && e->ypos == testYPos) {
-		testVal++;
+int onMousePos(const GamMousePosEvent *e, void *context) {
+    int *testVal = context;
+	if(*testVal == 3 && e->xpos == testXPos && e->ypos == testYPos) {
+		(*testVal)++;
 	}
 	return 0;
 }
 
-int onMouseButton(const GamMouseButtonEvent *e) {
-	if(testVal == 0 && e->button == 1) {
-		testVal++;
+int onMouseButton(const GamMouseButtonEvent *e, void *context) {
+    int *testVal = context;
+	if(*testVal == 0 && e->button == 1) {
+		(*testVal)++;
+    log_info("HELLO %d\n", *testVal);
 	}
 	return 0;
 }

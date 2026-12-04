@@ -15,15 +15,21 @@ void gam_init_log();
 void gam_close_log();
 void log_lock_func(bool lock, void *udata);
 
-int onKey(const GamKeyEvent *e);
-int onMouseDelta(const GamMouseDeltaEvent *e);
-int onMousePos(const GamMousePosEvent *e);
-int onMouseButton(const GamMouseButtonEvent *e);
+int onKey(const GamKeyEvent *e, void *context);
+int onMouseDelta(const GamMouseDeltaEvent *e, void *context);
+int onMousePos(const GamMousePosEvent *e, void *context);
+int onMouseButton(const GamMouseButtonEvent *e, void *context);
+
+static void error_callback(int e, const char *d)
+{log_error("Error %d: %s\n", e, d);}
+
 
 int main(void) {
 	gam_init_log();
 	log_info("Initializing");
 	
+    glfwSetErrorCallback(error_callback);
+    
 	GamWindow* window;
 
     /* Initialize the library */
@@ -42,15 +48,19 @@ int main(void) {
 	GamInput gamInput;
 	gam_input_init(&gamInput);
 	gam_input_add_window(&gamInput, window);
-	gam_input_add_on_key(&gamInput, onKey);
-	gam_input_add_on_mouse_delta(&gamInput, onMouseDelta);
-	gam_input_add_on_mouse_pos(&gamInput, onMousePos);
-	gam_input_add_on_mouse_button(&gamInput, onMouseButton);
+	gam_input_add_on_key(&gamInput, onKey, NULL);
+	gam_input_add_on_mouse_delta(&gamInput, onMouseDelta, NULL);
+	gam_input_add_on_mouse_pos(&gamInput, onMousePos, NULL);
+	gam_input_add_on_mouse_button(&gamInput, onMouseButton, NULL);
 
     /* Make the window's context current */
     gam_window_make_context_current(window);
 	
-	gladLoadGL();
+	//gladLoadGL();
+    if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress)) {
+        log_error("Failed to setup glad\n");
+        exit(1);
+    }
 
 	size_t i = 0;
 	log_info("Entering app loop");
@@ -118,22 +128,22 @@ void log_lock_func(bool lock, void *udata) {
 
 // input logging
 
-int onKey(const GamKeyEvent *e) {
+int onKey(const GamKeyEvent *e, void *context) {
 	log_info("Key Event\tkey %d \tscan %d \taction%d \tmods%d",
 			 e->key, e->scanCode, e->action, e->mods);
 	return 0;
 }
 
-int onMouseDelta(const GamMouseDeltaEvent *e) {
+int onMouseDelta(const GamMouseDeltaEvent *e, void *context) {
 	log_info("Mouse delta\tx %f\ty %f", e->xdelta, e->ydelta);			 
 	return 0;
 }
-int onMousePos(const GamMousePosEvent *e) {
+int onMousePos(const GamMousePosEvent *e, void *context) {
 	log_info("Mouse pos\tx %f\ty %f", e->xpos, e->ypos);
 	return 0;
 }
 
-int onMouseButton(const GamMouseButtonEvent *e) {
+int onMouseButton(const GamMouseButtonEvent *e, void *context) {
 	log_info("Mouse button\tbutton %d\taction %d\tmods %d",
 			 e->button, e->action, e->mods);
 	return 0;

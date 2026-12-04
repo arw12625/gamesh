@@ -8,7 +8,7 @@
 
 #include <assert.h>
 
-int onMouseButton(const GamMouseButtonEvent *e);
+int onMouseButton(const GamMouseButtonEvent *e, void *context);
 
 int main(void) {
 	if (!glfwInit()) {
@@ -22,8 +22,8 @@ int main(void) {
 	gladLoadGL();
 	
 	
-	gam_window_set_on_mouse_button(window1, onMouseButton);
-	gam_window_set_on_mouse_button(window2, onMouseButton);
+	gam_window_set_on_mouse_button(window1, onMouseButton, NULL);
+	gam_window_set_on_mouse_button(window2, onMouseButton, NULL);
 	
 	if (!window1 || !window2) {
         glfwTerminate();
@@ -54,7 +54,7 @@ int main(void) {
 
 
 
-int onMouseButton(const GamMouseButtonEvent *e) {
+int onMouseButton(const GamMouseButtonEvent *e, void *context) {
 	gam_window_set_should_close(e->window);
 	return 0;
 }

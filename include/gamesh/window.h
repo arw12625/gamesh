@@ -13,10 +13,10 @@ typedef struct GamMouseDeltaEvent GamMouseDeltaEvent;
 typedef struct GamMousePosEvent GamMousePosEvent;
 typedef struct GamMouseButtonEvent GamMouseButtonEvent;
 typedef struct GamInput GamInput;
-typedef int (*GamOnKey)(const GamKeyEvent *e);
-typedef int (*GamOnMouseDelta)(const GamMouseDeltaEvent *e);
-typedef int (*GamOnMousePos)(const GamMousePosEvent *e);
-typedef int (*GamOnMouseButton)(const GamMouseButtonEvent *e);
+typedef int (*GamOnKey)(const GamKeyEvent *e, void *context);
+typedef int (*GamOnMouseDelta)(const GamMouseDeltaEvent *e, void *context);
+typedef int (*GamOnMousePos)(const GamMousePosEvent *e, void *context);
+typedef int (*GamOnMouseButton)(const GamMouseButtonEvent *e, void *context);
 
 
 typedef enum GamWindowType {
@@ -32,9 +32,10 @@ typedef struct GamMockWindow {
 
 typedef struct GamWindow {
 	GamWindowType windowType;
-	GamInput *_inputAgg;
 	GamOnKey onKey;
+    void *onKeyContext;
 	GamOnMouseButton onMouseButton;	
+    void *onMouseButtonContext;
 	bool cursorToChange, cursorEnabled;
 	double xpos, ypos;
 	double xdelta, ydelta;
@@ -125,7 +126,7 @@ void gam_window_set_should_close(GamWindow* window);
  * @param onMouseButton The callback
  * @warning Must be called from GLFW main thread for GLFW windows.
  */
-void gam_window_set_on_mouse_button(GamWindow *window, GamOnMouseButton onMouseButton);
+void gam_window_set_on_mouse_button(GamWindow *window, GamOnMouseButton onMouseButton, void *context);
 
 /**
  * @brief Set the key callback for the window.
@@ -135,7 +136,7 @@ void gam_window_set_on_mouse_button(GamWindow *window, GamOnMouseButton onMouseB
  * @param onKey The callback
  * @warning Must be called from GLFW main thread for GLFW windows.
  */
-void gam_window_set_on_key(GamWindow *window, GamOnKey onKey);
+void gam_window_set_on_key(GamWindow *window, GamOnKey onKey, void *context);
 
 /**
  * @brief Check if the current cursor position in the window is a delta.
